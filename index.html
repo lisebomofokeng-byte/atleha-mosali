@@ -1627,7 +1627,7 @@ async function sbInit(){const c=sbCfg();if(!c){SB=null;SBU=null;return}
 async function sbPull(){if(!SB||!SBU)return;const {data,error}=await SB.from('workspaces').select('state,updated_at').eq('user_id',SBU.id).maybeSingle();
  if(error){toast('Couldn’t load your account: '+error.message);return}
  if(data&&data.state&&data.state.v===1){const route=S.auth&&S.auth.in?S.route:'home',sh=!!S.shared;S=Object.assign(fresh(),data.state,{auth:{...fresh().auth,in:true},route,stack:[],shared:sh,cloudAt:data.updated_at,sampleAcct:false});save();render()}
- else{S.sampleAcct=false;await sbPush()}}
+ else{return 'new'}}
 function sbQueue(){if(!sbOn())return;clearTimeout(pushT);pushT=setTimeout(sbPush,1500)}
 async function sbPush(){if(!SB||!SBU)return;const st=JSON.parse(JSON.stringify(S));delete st.gk;delete st.stack;delete st.trc;delete st.cloudErr;st.shared=false;st.auth={...st.auth,err:''};
  const {error}=await SB.from('workspaces').upsert({user_id:SBU.id,state:st,app_version:1});if(error){S.cloudErr=error.message}else{S.cloudAt=new Date().toISOString();S.cloudErr=''}}
@@ -1825,7 +1825,7 @@ reg:()=>{const d=S.auth.d;return `<form class="au" data-form="auReg" novalidate>
  <label class="lbl" for="au-pw">Create a password</label><div class="pw"><input class="ainp" id="au-pw" name="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" data-a="togPw">Show</button></div>
  <label class="check"><input type="checkbox" data-f="auth.d.consent" ${d.consent?'checked':''}><span class="sm">I agree to the terms, and to Atleha Mosali using my business details to match me with tenders and funding (POPIA).</span></label><button type="button" class="linkb" style="min-height:40px;padding:0" data-a="privPeek">How we use and protect your information</button>${aErr()}
  <div class="afoot"><button class="abtn pri">Continue</button></div></form>`},
-otp:()=>`<form class="au" data-form="auOtp" novalidate>${aHead(1,'Verify your number')}<h1>Enter your code</h1><p class="lead">We sent a 6-digit code ${S.auth.emailOtp?`by email to <b>${esc(S.auth.d.email)}</b>`:`by SMS to <b>${esc(S.auth.d.mobile)}</b>`}.</p>
+otp:()=>`<form class="au" data-form="auOtp" novalidate>${aHead(1,'Verify your number')}<h1>Enter your code</h1><p class="lead">We sent a 6-digit code ${S.auth.emailOtp?`by email to <b>${esc(S.auth.d.email)}</b>`:`by SMS to <b>${esc(S.auth.d.mobile)}</b>`}.</p>${S.auth.emailOtp?'<p class="sm mu">Check your spam folder too. If the email has a link instead of a code, tap the link, then come back and sign in.</p>':''}
  <label class="lbl" for="au-otp">Verification code</label><input class="ainp otp" id="au-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" value="${esc(S.auth.d.otp)}" data-f="auth.d.otp">
  <p class="sim"><b>Prototype:</b> no SMS is sent. Use code 123456.</p><button type="button" class="linkb" data-a="auResend">Resend code</button>${aErr()}
  <div class="afoot"><button class="abtn pri">Verify</button></div></form>`,
@@ -1980,7 +1980,7 @@ reset:()=>{modal(`<h2>Reset sample data?</h2><p>This clears everything you’ve 
 au:e=>{const s=e.dataset.s;auGo(s==='prev'?(PREV[S.auth.st]||'splash'):s)},
 auInd:e=>{S.auth.d.ind=e.dataset.v;S.auth.err='';$('#auth').dataset.k='';drawAuth();save()},
 togPw:e=>{const i=e.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';e.textContent=i.type==='password'?'Show':'Hide'},
-auForgot:()=>toast('Simulated: we’d SMS you a reset link.'),auResend:()=>toast('Simulated: no SMS sent. Use code 123456.'),
+auForgot:()=>toast('Simulated: we’d SMS you a reset link.'),auResend:()=>{if(SB&&S.auth.emailOtp&&S.auth.d.email){SB.auth.resend({type:'signup',email:S.auth.d.email.trim()}).then(({error})=>toast(error?(/rate|seconds/i.test(error.message)?'Please wait a minute before asking for another code.':error.message):'New code sent to '+S.auth.d.email));return}toast('Simulated: no SMS sent. Use code 123456.')},
 auFace:async()=>{let ok=false;try{ok=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){}
  modal(`<h2>Sign in with face recognition</h2><p class="sm">${ok?'Your phone supports face or fingerprint sign-in. In the live app, your phone checks your face and Atleha Mosali never sees or stores the image.':'This device doesn’t offer face recognition to websites. Sign in with your mobile number instead, or turn on Face ID or face unlock in your phone settings.'}</p><p class="sim">Prototype: continuing signs you in to the sample account.</p><div class="row"><button class="btn" data-a="closeM">Cancel</button>${ok?'':'<button class="btn" data-a="faceToSignin">Use my number</button>'}<button class="btn pri" data-a="faceYes">Continue</button></div>`)},
 faceToSignin:()=>{closeM();auGo('signin')},
@@ -1988,7 +1988,7 @@ faceYes:()=>{closeM();A.auSample()},
 askHere:e=>{if(e.dataset.id==='gjfa041'){S.tab='consultant';go('bid')}else modal(`<h2>Ask your tender consultant</h2><p class="sm">The consultant answers from the tender documents. Import this tender’s PDF first, and it will be able to explain requirements with page references.</p><div class="row"><button class="btn" data-a="closeM">Not now</button><button class="btn pri" data-a="importFromAsk">Import the tender PDF</button></div>`)},
 importFromAsk:()=>{closeM();go('import')},
 auSample:()=>{const sh=!!(S&&S.shared);S=Object.assign(fresh(),{auth:{...fresh().auth,in:true},sampleAcct:true,shared:sh});enterApp('Signed in to the sample account (Masego)')},
-auFinish:()=>{applyProfile();if(SB&&SBU){S.sampleAcct=false;const d=S.auth.d;SB.from('profiles').update({full_name:d.name||'',phone:d.mobile||'',business_name:d.biz||'',industry:d.ind||'',province:d.prov||'Gauteng',town:d.town||''}).eq('id',SBU.id).then(()=>{});sbPush();sbTenders()}enterApp('Welcome to Atleha Mosali')},
+auFinish:()=>{applyProfile();if(SB&&SBU){S.sampleAcct=false;S.auth.in=true;const d=S.auth.d;SB.from('profiles').update({full_name:d.name||'',phone:d.mobile||'',business_name:d.biz||'',industry:d.ind||'',province:d.prov||'Gauteng',town:d.town||''}).eq('id',SBU.id).then(()=>{});sbPush();sbTenders()}enterApp('Welcome to Atleha Mosali')},
 signOut:()=>modal(`<h2>Sign out?</h2><p>Your bids and profile stay saved on this device.</p><div class="row"><button class="btn" data-a="closeM">Cancel</button><button class="btn pri" data-a="signOutYes">Sign out</button></div>`),
 signOutYes:()=>{closeM();if(SB&&SBU){clearTimeout(pushT);sbPush().finally(()=>SB.auth.signOut());SBU=null;LIVE_L=[]}S.auth.in=false;S.auth.st='splash';S.auth.err='';render()},
 srcCheck:()=>srcCheck(),srcCheckHome:()=>srcCheck(),
@@ -2061,8 +2061,12 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
   if(pw.length<8){auErr('Your password has at least 8 characters.');return}
   if(norm(id)===norm('082 555 0142')){A.auSample();return}
   if(SB){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id)){auErr('Use the email address you signed up with.');return}
-   SB.auth.signInWithPassword({email:id,password:pw}).then(async({data,error})=>{if(error){auErr(/invalid/i.test(error.message)?'That email and password don’t match. Try again or reset your password.':/confirm/i.test(error.message)?'Please confirm your email first. Check your inbox for the code.':error.message);return}
-    SBU=data.user;if(!AI)AI=sbAI();S.sampleAcct=false;S.auth.in=true;await sbPull();sbTenders();enterApp('Welcome back'+(S.profile&&S.profile.owner?', '+S.profile.owner.split(' ')[0]:''))});return}
+   SB.auth.signInWithPassword({email:id,password:pw}).then(async({data,error})=>{
+    if(error){if(/confirm/i.test(error.message)){S.auth.d.email=id;S.auth.emailOtp=true;await SB.auth.resend({type:'signup',email:id}).catch(()=>{});auGo('otp');toast('Your email isn’t confirmed yet. We sent a new code.');return}
+     auErr(/invalid/i.test(error.message)?'That email and password don’t match. Try again or reset your password.':error.message);return}
+    SBU=data.user;if(!AI)AI=sbAI();S.sampleAcct=false;const st=await sbPull();
+    if(st==='new'){const md=data.user.user_metadata||{};Object.assign(S.auth.d,{email:id,name:S.auth.d.name||md.full_name||'',mobile:S.auth.d.mobile||md.phone||''});auGo('biz');toast('Signed in. Let’s finish setting up your business.');return}
+    S.auth.in=true;sbTenders();enterApp('Welcome back'+(S.profile&&S.profile.owner?', '+S.profile.owner.split(' ')[0]:''))});return}
   if(d.biz&&(norm(id)===norm(d.mobile)||(d.email&&norm(id)===norm(d.email)))){enterApp('Welcome back, '+(d.name.split(' ')[0]||''));return}
   auErr('We couldn’t find that account. Check your details, create an account, or explore with the sample account.');return}
  if(k==='auReg'){const d=S.auth.d,pw=String(fd.get('pw')||''),mob=d.mobile.replace(/\D/g,'');
@@ -2071,7 +2075,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
    SB.auth.signUp({email:d.email.trim(),password:pw,options:{data:{full_name:d.name.trim(),phone:d.mobile}}}).then(({data,error})=>{if(error)return auErr(/registered|exists/i.test(error.message)?'There’s already an account with that email. Sign in instead.':error.message);
     if(data.session){SBU=data.user;if(!AI)AI=sbAI();auGo('biz')}else{S.auth.emailOtp=true;auGo('otp')}});return}
   auGo('otp');return}
- if(k==='auOtp'){if(SB&&S.auth.emailOtp){SB.auth.verifyOtp({email:S.auth.d.email.trim(),token:S.auth.d.otp.trim(),type:'email'}).then(({data,error})=>{if(error)return auErr('That code doesn’t match or has expired. Check your email and try again.');SBU=data.user;if(!AI)AI=sbAI();S.auth.emailOtp=false;auGo('biz')});return}
+ if(k==='auOtp'){if(SB&&S.auth.emailOtp){const em=S.auth.d.email.trim(),tk=S.auth.d.otp.replace(/\D/g,'');SB.auth.verifyOtp({email:em,token:tk,type:'email'}).then(r=>r.error?SB.auth.verifyOtp({email:em,token:tk,type:'signup'}):r).then(({data,error})=>{if(error)return auErr('That code doesn’t match or has expired. Tap “Send a new code”, or tap the link in the email and then sign in.');SBU=data.user;if(!AI)AI=sbAI();S.auth.emailOtp=false;auGo('biz')});return}
   if(S.auth.d.otp.trim()!=='123456')return auErr('That code doesn’t match. In the prototype, use 123456.');auGo('biz');return}
  if(k==='auBiz'){const d=S.auth.d;if(!d.biz.trim())return auErr('Enter your business name.');if(!d.ind)return auErr('Choose your industry.');auGo('docs');return}
  if(k==='auDocs'){auGo('alerts');return}
