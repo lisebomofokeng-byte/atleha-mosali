@@ -35,7 +35,16 @@ Procurement-ready tender and RFQ management platform designed to help South Afri
 - **Deletion:** "Delete everything" calls `account-delete`, which removes stored files and the auth user. All rows cascade. The on-device key is destroyed too.
 - **Limits:** `mosadi` and `translate` enforce a per-user hourly limit (`ai_usage` table).
 
-## Set up Supabase (about 20 minutes)
+## Your project
+
+The app is already connected to the Supabase project **atleha-mosali** (`xwgzrpkjjnawilhtqjjm`, region eu-west-1):
+- the database, sample tenders and storage bucket are created and security-checked (advisor: no issues);
+- the four Edge Functions are deployed;
+- `index.html` has the Project URL and publishable key built in.
+
+Still to do in the dashboard: add the secrets (step 3), the email code (step 5) and the tender schedule (step 6).
+
+## Set up Supabase from scratch (about 20 minutes)
 
 You need a free [Supabase](https://supabase.com) account and the [Supabase CLI](https://supabase.com/docs/guides/cli).
 

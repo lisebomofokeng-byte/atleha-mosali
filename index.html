@@ -1610,7 +1610,7 @@ function speakMsg(i){if(!TTS){toast('This browser can’t read answers aloud.');
 function speakLast(){const c=B().chat;for(let i=c.length-1;i>=0;i--)if(c[i].w==='ai'){speakMsg(i);return}}
 try{TTS&&TTS.getVoices();if(TTS)TTS.onvoiceschanged=()=>{}}catch(e){}
 /* ---------- Supabase: accounts, cloud sync, document storage, live AI, live tenders ---------- */
-const SB_DEFAULT={url:'',anonKey:''}; /* hosting: put your Project URL and anon (public) key here, or use “Connect to your server” in the app */
+const SB_DEFAULT={url:'https://xwgzrpkjjnawilhtqjjm.supabase.co',anonKey:'sb_publishable_Tr-pp0-hsXF2QD6q-MymtQ_c5NEd1qZ'}; /* hosting: put your Project URL and anon (public) key here, or use “Connect to your server” in the app */
 let SB=null,SBU=null,SB_ERR='',pushT=null,LIVE_L=[];
 const sbCfg=()=>{try{const c=JSON.parse(localStorage.getItem('am-sb')||'null');if(c&&c.url&&c.anonKey)return c}catch(e){}return SB_DEFAULT.url&&SB_DEFAULT.anonKey?SB_DEFAULT:null};
 const sbOn=()=>!!(SB&&SBU&&S&&S.auth&&S.auth.in&&!S.sampleAcct);
