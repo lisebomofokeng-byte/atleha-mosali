@@ -931,6 +931,8 @@ html.lite *::before{background:none!important}
 .track .st.cur i{background:rgba(255,255,255,.9)!important;color:#C9622A!important}
 
 .sp-card .gtag{margin:0 0 26px;font-size:17px}
+
+.guide{display:none!important}
 </style>
 </head>
 <body>
@@ -955,7 +957,7 @@ html.lite *::before{background:none!important}
   <div id="modal" hidden></div>
   <div id="toast" role="status" aria-live="polite" hidden></div>
 </div>
-<aside class="guide" id="guide" aria-label="Prototype guide"></aside>
+
 
 <script>
 {
@@ -1160,7 +1162,7 @@ function render(){const r=S.route;setTimeout(orbKick,0);setTimeout(()=>{const m=
  if(r==='home')$('#ttl').innerHTML='<span class="wm">Atleha Mosali</span>';else $('#ttl').textContent=r==='bid'?'Workspace':r==='rfq'?'RFQ quotation':TITLES[r]||'Atleha Mosali';$('#fab').hidden=true;$('#back').hidden=TOP.includes(r);document.querySelector('.top').hidden=['home','tenders','profile'].includes(r);document.querySelector('.ttl>svg').style.display='none';
  const top=TOP.includes(r)?r:PARENT[r];document.querySelectorAll('.nav button').forEach(b=>b.dataset.r===top?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  main.innerHTML=(VIEWS[r]||VIEWS.home)();
- $('#guide').innerHTML=guideHTML();$('#clock').textContent='Demo time: '+fD(now().toISOString());
+ ($('#guide')||{}).innerHTML=guideHTML();$('#clock').textContent='Demo time: '+fD(now().toISOString());
  drawAuth();
  if(r==='tenders'&&(S.oppTab||'tenders')==='tenders')loadList();
  if(r==='bid'&&S.tab==='consultant'){const m=$('#msgs');if(m)m.lastElementChild?.scrollIntoView({block:'nearest'})}
@@ -1972,8 +1974,8 @@ guide:e=>{closeM();const i=+e.dataset.i;if(i===10){S.oppTab='tenders';go('tender
  if(i===3){go('bid');return}
  go('bid');if(i===0&&!B().confirmed)confirmDeadline();if(i===1)verify('r5');if(i===4&&S.pricing.scen==='base'){S.pricing.scen='late60';render();liveP()}if(i===6)A.amend()},
 demo:()=>modal(guideHTML()+'<div class="row" style="margin-top:10px"><button class="btn" data-a="closeM">Close</button></div>'),
-simSlow:e=>{S.sim.slow=e.checked;toast(e.checked?'Slow connection on: lists load slowly':'Slow connection off');save();if(S.route==='tenders')render();else $('#guide').innerHTML=guideHTML()},
-simErr:e=>{S.sim.err=e.checked;toast(e.checked?'Connection error on: open Tenders to see it':'Connection error off');save();if(S.route==='tenders')render();else $('#guide').innerHTML=guideHTML()},
+simSlow:e=>{S.sim.slow=e.checked;toast(e.checked?'Slow connection on: lists load slowly':'Slow connection off');save();if(S.route==='tenders')render();else ($('#guide')||{}).innerHTML=guideHTML()},
+simErr:e=>{S.sim.err=e.checked;toast(e.checked?'Connection error on: open Tenders to see it':'Connection error off');save();if(S.route==='tenders')render();else ($('#guide')||{}).innerHTML=guideHTML()},
 reset:()=>{modal(`<h2>Reset sample data?</h2><p>This clears everything you’ve done in the prototype and starts again.</p><div class="row"><button class="btn" data-a="closeM">Cancel</button><button class="btn pri" data-a="resetYes">Reset</button></div>`)},
 au:e=>{const s=e.dataset.s;auGo(s==='prev'?(PREV[S.auth.st]||'splash'):s)},
 auInd:e=>{S.auth.d.ind=e.dataset.v;S.auth.err='';$('#auth').dataset.k='';drawAuth();save()},
