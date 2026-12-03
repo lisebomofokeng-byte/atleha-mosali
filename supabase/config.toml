@@ -1,0 +1,15 @@
+# Supabase CLI config (only the settings Atleha Mosali changes from the defaults)
+project_id = "atleha-mosali"
+
+# called by the scheduler with x-cron-secret instead of a user token
+[functions.tender-feed]
+verify_jwt = false
+
+[functions.mosadi]
+verify_jwt = true
+
+[functions.translate]
+verify_jwt = true
+
+[functions.account-delete]
+verify_jwt = true
